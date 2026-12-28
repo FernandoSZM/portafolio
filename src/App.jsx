@@ -1,5 +1,6 @@
 
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import useSectionNavigation from './hooks/useSectionNavigation';
 import Header from './components/01-Header';
 import Hero from './components/02-Hero';
 import About from './components/03-About';
@@ -9,45 +10,39 @@ import Projects from './components/07-Projects';
 import Contact from './components/08-Contact';
 
 import './App.css';
+import './components/header.css';
+import './components/hero/hero.css';
 
 function App() {
   const [language, setLanguage] = useState('en');
   const [theme, setTheme] = useState('dark');
-  const [activeSection, setActiveSection] = useState('hero');
+  const { activeSection, onAnchorClick } = useSectionNavigation();
+  const alignedSection = useRef(null);
 
-  useEffect(() => {
+  function changeLanguage(next) {
+    // Translation can change the height of preceding sections. Only realign
+    // an exact anchor, leaving a reader partway through a section in place.
+    const section = document.getElementById(activeSection);
+    const top = document.querySelector('.header').getBoundingClientRect().bottom;
+    if (Math.abs(section.getBoundingClientRect().top - top) <= 1) {
+      alignedSection.current = section;
+    }
+    setLanguage(next);
+  }
+
+  useLayoutEffect(() => {
     document.documentElement.lang = language;
+    alignedSection.current?.scrollIntoView({ behavior: 'instant' });
+    alignedSection.current = null;
   }, [language]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
     document.documentElement.style.colorScheme = theme;
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', theme === 'dark' ? '#0C0D10' : '#E3E5E6');
+      ?.setAttribute('content', theme === 'dark' ? '#131615' : '#E3E5E6');
   }, [theme]);
-
-  useEffect(() => {
-    const sections = [...document.querySelectorAll('main > section[id]')];
-    if (!sections.length) return undefined;
-
-    const updateActiveSection = () => {
-      const marker = window.innerHeight * 0.35;
-      const currentSection = sections.reduce((active, section) => {
-        return section.getBoundingClientRect().top <= marker ? section : active;
-      }, sections[0]);
-      setActiveSection(currentSection.id);
-    };
-
-    updateActiveSection();
-    window.addEventListener('scroll', updateActiveSection, { passive: true });
-    window.addEventListener('resize', updateActiveSection);
-
-    return () => {
-      window.removeEventListener('scroll', updateActiveSection);
-      window.removeEventListener('resize', updateActiveSection);
-    };
-  }, []);
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -65,7 +60,7 @@ function App() {
           observer.unobserve(entry.target);
         });
       },
-      { threshold: 0.12 },
+      { rootMargin: '60px 0px' },
     );
 
     sections.forEach((section) => {
@@ -77,10 +72,10 @@ function App() {
   }, []);
 
   return (
-    <div className="app">
+    <div className="app" onClick={onAnchorClick}>
       <Header
         language={language}
-        onLanguageChange={setLanguage}
+        onLanguageChange={changeLanguage}
         theme={theme}
         activeSection={activeSection}
         onThemeChange={() =>
@@ -89,7 +84,7 @@ function App() {
       />
 
       <main>
-        <Hero key={language} language={language} />
+        <Hero language={language} />
         <Projects language={language} />
         <About language={language} />
         <Education language={language} />
