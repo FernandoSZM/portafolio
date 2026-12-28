@@ -6,7 +6,7 @@ import Education from '../../src/components/05-Education';
 import Skills from '../../src/components/06-Skills';
 import Contact from '../../src/components/08-Contact';
 import useSectionNavigation from '../../src/hooks/useSectionNavigation';
-import FeaturedProjects from './FeaturedProjects';
+import FeaturedProjects from '../../src/components/07-Projects';
 
 export default function ProjectsLab() {
   const [language, setLanguage] = useState('es');

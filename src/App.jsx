@@ -1,5 +1,5 @@
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import useSectionNavigation from './hooks/useSectionNavigation';
 import Header from './components/01-Header';
 import Hero from './components/02-Hero';
@@ -9,13 +9,13 @@ import Skills from './components/06-Skills';
 import Projects from './components/07-Projects';
 import Contact from './components/08-Contact';
 
-import './App.css';
+import usePreferences from './hooks/usePreferences';
 import './components/header.css';
 import './components/hero/hero.css';
+import './components/projects/projects.css';
 
 function App() {
-  const [language, setLanguage] = useState('en');
-  const [theme, setTheme] = useState('dark');
+  const { language, setLanguage, theme, setTheme } = usePreferences();
   const { activeSection, onAnchorClick } = useSectionNavigation();
   const alignedSection = useRef(null);
 
@@ -31,18 +31,9 @@ function App() {
   }
 
   useLayoutEffect(() => {
-    document.documentElement.lang = language;
     alignedSection.current?.scrollIntoView({ behavior: 'instant' });
     alignedSection.current = null;
   }, [language]);
-
-  useLayoutEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    document.documentElement.style.colorScheme = theme;
-    document
-      .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', theme === 'dark' ? '#131615' : '#E3E5E6');
-  }, [theme]);
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {

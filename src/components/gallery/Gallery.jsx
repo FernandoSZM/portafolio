@@ -1,9 +1,12 @@
 import { useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { projectStatusLabels } from '../../src/data/projects';
-import { archive, number } from './archive';
+import { projects as archive, projectStatusLabels } from '../../data/projects';
+import usePreferences from '../../hooks/usePreferences';
 import Plate from './Plate';
 import useReadingPosition from './useReadingPosition';
 
+import './gallery.css';
+
+const number = value => String(value).padStart(2, '0');
 const wide = window.matchMedia('(min-width: 56.25rem) and (min-height: 32rem)');
 const subscribe = callback => {
   wide.addEventListener('change', callback);
@@ -26,7 +29,8 @@ function Bar({ active, language, theme, switchTheme, switchLanguage, openIndex }
   return (
     <header className="archive-bar">
       <nav aria-label={es ? 'Navegación del archivo' : 'Archive navigation'}>
-        <a href="/" aria-label={es ? 'NANCORE, inicio' : 'NANCORE, home'}>
+        <a href="/#projects" aria-label={es ? 'Volver al portafolio' : 'Back to portfolio'}>
+          <Arrow direction="back" />
           <img src={`/nancore-wordmark-${theme}.png`} width="1680" height="208" alt="NANCORE" />
         </a>
         <button className="archive-index" aria-haspopup="dialog" onClick={openIndex}
@@ -38,7 +42,7 @@ function Bar({ active, language, theme, switchTheme, switchLanguage, openIndex }
           <span className="archive-count"><b>{number(active + 1)}</b><span>/</span>{number(archive.length)}</span>
         </button>
         <div className="archive-tools">
-          <a href="/"><Arrow direction="back" />{es ? 'Portafolio' : 'Portfolio'}</a>
+          <a href="/#projects"><Arrow direction="back" />{es ? 'Portafolio' : 'Portfolio'}</a>
           <button aria-label={es ? 'Switch to English' : 'Cambiar a español'} onClick={switchLanguage}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="12" r="9.5" /><ellipse cx="12" cy="12" rx="4" ry="9.5" /><path d="M3 12h18" />
@@ -138,8 +142,7 @@ function Viewer({ view, language, active, close }) {
 }
 
 export default function Gallery() {
-  const [language, setLanguage] = useState('es');
-  const [theme, setTheme] = useState('dark');
+  const { language, setLanguage, theme, setTheme } = usePreferences();
   const [view, setView] = useState(null);
   const rail = useRef(null);
   const active = useReadingPosition(rail);
@@ -148,18 +151,14 @@ export default function Gallery() {
   const title = es ? 'Archivo de proyectos' : 'Project archive';
 
   useLayoutEffect(() => {
-    const root = document.documentElement;
-    root.lang = language;
-    root.dataset.theme = root.style.colorScheme = theme;
     document.title = title + ' · NANCORE';
-    document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue('--bg').trim();
-  }, [language, theme, title]);
+  }, [title]);
 
   return (
     <div className="gallery">
       <Bar {...{ active, language, theme }} switchTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
         switchLanguage={() => setLanguage(es ? 'en' : 'es')} openIndex={() => setView('index')} />
-      <main id="archive">
+      <main id="archive" tabIndex={-1}>
         <h1>{title}<span>.</span></h1>
         <div className={desktop ? 'walk paired' : 'walk'}>
           {desktop && (
@@ -187,7 +186,7 @@ export default function Gallery() {
           </div>
         </div>
       </main>
-      <footer><span>© 2026 Fernando Sánchez Moraga</span><a href="/"><Arrow direction="back" />{es ? 'Volver al portafolio' : 'Back to portfolio'}</a></footer>
+      <footer><span>© 2026 Fernando Sánchez Moraga</span><a href="/#projects"><Arrow direction="back" />{es ? 'Volver al portafolio' : 'Back to portfolio'}</a></footer>
       {view && <Viewer view={view} language={language} active={active} close={() => setView(null)} />}
     </div>
   );

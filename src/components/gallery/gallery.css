@@ -69,6 +69,7 @@ body { overflow-x: clip; }
   font-size: clamp(.875rem, 1.05vw, 1.05rem);
 }
 .archive-bar nav > a { justify-self: start; }
+.archive-bar nav > a svg { display: none; color: var(--cover-accent); }
 .archive-bar img { width: clamp(7.5rem, 10vw, 10rem); height: auto; }
 .archive-tools { justify-self: end; display: flex; align-items: center; gap: .5rem; }
 .archive-tools button { min-width: 44px; }
@@ -112,13 +113,21 @@ body { overflow-x: clip; }
   grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr);
   column-gap: clamp(2.75rem, 5.4vw, 7rem);
 }
-.chapters article { padding-block: var(--space); }
+/* Keep each chapter reachable at the reading midpoint on tall screens. */
+.chapters article {
+  --chapter-height: calc((100svh - var(--bar)) / 2);
+  min-height: var(--chapter-height);
+  padding-block: var(--space);
+}
 .chapters article + article { border-top: 1px solid var(--border); }
 .paired article {
   display: grid;
   align-content: center;
-  min-height: calc(var(--frame) + 2 * var(--space));
-  scroll-margin-top: max(0px, (100svh - var(--bar) - var(--frame)) / 2 - var(--space));
+  --chapter-height: max(calc(var(--frame) + 2 * var(--space)), (100svh - var(--bar)) / 2);
+  scroll-margin-top: max(0px, (100svh - var(--bar) - var(--chapter-height)) / 2);
+}
+.paired article:first-child {
+  scroll-margin-top: clamp(0px, (100svh - var(--bar) - var(--chapter-height)) / 2, 5rem);
 }
 .screen {
   position: relative;
@@ -318,6 +327,7 @@ html:has(dialog[open]) { overflow: hidden; }
 }
 @media (max-width: 56.24rem), (max-height: 31.99rem) {
   .archive-tools a { display: none; }
+  .archive-bar nav > a svg { display: block; }
   .gallery h1 { font-size: clamp(2.5rem,9.1vw,5rem); padding-bottom: 0; }
   .project-copy { padding: 1.75rem 0 .5rem; }
   .project-copy h2 { font-size: clamp(2.6rem, 8vw, 4rem); }
@@ -339,7 +349,7 @@ html:has(dialog[open]) { overflow: hidden; }
   .gallery footer { gap: .75rem; font-size: .82rem; }
 }
 @media (max-width: 22rem) {
-  .archive-bar img { width: 5.25rem; }
+  .archive-bar img { width: 4.5rem; }
   .gallery .archive-index { gap: .35rem; padding-inline: .5rem; }
   .archive-count { gap: .15em; font-size: .75rem; }
 }

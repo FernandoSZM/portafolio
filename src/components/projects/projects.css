@@ -245,3 +245,25 @@ html:has(.work-detail[open]) { overflow: hidden; }
   .work-list .work-preview { display: none; }
   .work-list .work-tools { font-size: 0.8rem; }
 }
+
+.work-explore {
+  display: flex;
+  align-items: center;
+  gap: .75em;
+  width: fit-content;
+  min-height: 44px;
+  margin: clamp(2rem, 4vw, 4rem) auto 0;
+  padding: .8em 1.25em;
+  border: 1px solid var(--work-line);
+  border-radius: 2rem;
+  background: linear-gradient(145deg, #ffffff12, transparent 72%), var(--border);
+  box-shadow: inset 0 1px 0 #ffffff30;
+  font-size: clamp(.9rem, 1.2vw, 1.15rem);
+  font-weight: 500;
+}
+.work-explore span { color: var(--cover-accent); font-size: 1.25em; }
+.work-explore:is(:hover, :focus-visible) { border-color: var(--cover-accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .work-explore span { transition: transform 250ms; }
+  .work-explore:is(:hover, :focus-visible) span { transform: translate(2px, -2px); }
+}

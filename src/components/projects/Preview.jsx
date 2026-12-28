@@ -1,20 +1,4 @@
 import { useId, useState } from 'react';
-import frcho from './frcho.webp';
-import frchoSmall from './frcho-small.webp';
-
-// Lab-only capture from the demo linked in the catalog. A catalog preview takes precedence.
-const captures = {
-  'frcho-clothing-store': {
-    src: frcho,
-    srcSet: `${frchoSmall} 798w, ${frcho} 1425w`,
-    width: 1425,
-    height: 900,
-    alt: {
-      es: 'Portada de FRCHO con el lema “Own your everyday” sobre una fotografía de una esquina de San José.',
-      en: 'FRCHO homepage with “Own your everyday” over a photograph of a San José street corner.',
-    },
-  },
-};
 
 // Abstract printing patterns for the temporary covers, independent of product data.
 const slices = Array.from({ length: 144 }, (_, i) => {
@@ -68,7 +52,7 @@ function Halftone() {
 
 export default function Preview({ project, language, expanded = false }) {
   const [failed, setFailed] = useState(false);
-  const preview = project.preview ?? captures[project.slug];
+  const preview = project.preview;
   const alt = preview?.alt?.[language];
   if (preview?.src && alt && !failed) {
     return (

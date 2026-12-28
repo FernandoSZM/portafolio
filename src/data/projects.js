@@ -1,3 +1,17 @@
+import full from '../assets/projects/frcho.webp';
+import small from '../assets/projects/frcho-small.webp';
+
+const frchoPreview = {
+  src: full,
+  srcSet: `${small} 798w, ${full} 1425w`,
+  width: 1425,
+  height: 900,
+  alt: {
+    es: 'Portada de FRCHO con el lema “Own your everyday” sobre una fotografía de una esquina de San José.',
+    en: 'FRCHO homepage with “Own your everyday” over a photograph of a San José street corner.',
+  },
+};
+
 // A null field is pending confirmation. Slugs stay stable across languages and lists.
 export const projectStatusLabels = {
   'in-progress': { en: 'In progress', es: 'En desarrollo' },
@@ -19,13 +33,10 @@ const numora = {
 const lottoLab = {
   slug: 'lottolab-cr',
   name: 'LottoLab CR',
-  type: {
-    en: 'In development · Data analysis',
-    es: 'En desarrollo · Análisis de datos',
-  },
+  type: { es: 'Análisis de datos', en: 'Data analysis' },
   description: {
-    en: 'An in-progress analysis tool for exploring historical Chances results, reviewing number frequencies and probability calculations in one place. Built with Python, Pandas and Streamlit.',
-    es: 'Herramienta de análisis en desarrollo para explorar resultados históricos de chances y consultar frecuencias y cálculos de probabilidad en un solo lugar. Desarrollada con Python, Pandas y Streamlit.',
+    es: 'Explorá resultados históricos de la lotería de Costa Rica, compará la frecuencia de los números y consultá cálculos de probabilidad.',
+    en: 'Explore past Costa Rican lottery results, compare how often numbers appear and review probability calculations.',
   },
   stack: ['Python', 'Pandas', 'Streamlit'],
   status: 'in-progress',
@@ -46,12 +57,12 @@ const frcho = {
   status: 'in-progress',
   github: 'https://github.com/FernandoSZM/tienda-ropa-react',
   demo: 'https://gilded-gumdrop-ff6d2c.netlify.app',
-  preview: null,
+  preview: frchoPreview,
 };
 
 const tcu584 = {
   slug: 'tcu-584',
-  name: 'Educational Games Website',
+  name: 'TCU-584',
   type: { en: 'Educational website', es: 'Sitio web educativo' },
   description: {
     en: 'An educational games website about agriculture, food and waste sorting. It presents these topics through interactive games, using HTML, CSS and JavaScript.',
@@ -79,6 +90,3 @@ const motoRadar = {
 export const featuredProjects = [numora, lottoLab, frcho];
 export const secondaryProjects = [tcu584, motoRadar];
 export const projects = [...featuredProjects, ...secondaryProjects];
-
-// Keep the published selection until the redesigned homepage is ready.
-export const currentHomeProjects = [lottoLab, tcu584, frcho];
