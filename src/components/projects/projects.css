@@ -96,6 +96,12 @@
   transition: transform 700ms cubic-bezier(.2,.68,.22,1);
 }
 .work-preview img { object-position: top; }
+.work-preview[data-project="numora"] img {
+  object-fit: contain;
+  object-position: center;
+  background: #f5f6f8;
+}
+.featured article .work-preview[data-project="numora"] img { padding: 2%; }
 .study-fold {
   background:
     radial-gradient(ellipse at 72% 15%, #31977070, transparent 56%),
@@ -199,10 +205,20 @@ html:has(.work-detail[open]) { overflow: hidden; }
 .work-detail > div { padding: clamp(1rem, 2vw, 2rem); }
 .work-detail-heading h3 { font-size: clamp(1.55rem, 3.2vw, 3rem); letter-spacing: -0.05em; }
 .work-detail .work-preview { margin-block: 1.4rem; aspect-ratio: 19 / 12; }
+.work-detail .work-preview[data-project="numora"] { aspect-ratio: 1541 / 871; }
 .work-detail img { object-fit: contain; }
+.work-secondary {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 1.4rem;
+  border-radius: var(--work-radius);
+}
 .work-detail p { max-width: 68ch; line-height: 1.55; margin-top: 0.65rem; font-weight: 400; }
 .work-kind { color: var(--cover-accent); }
-.work-links { display: flex; gap: 1.75rem; margin-top: 1rem; }
+.work-links { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin-top: 1rem; }
+.work-caption .work-links { margin-top: .25rem; font-size: .9rem; }
+.work-caption .work-links a { position: relative; }
 .work-links a { display: flex; gap: 0.5rem; align-items: center; min-height: 44px; }
 .work-links span { color: var(--cover-accent); }
 

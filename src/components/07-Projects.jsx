@@ -24,12 +24,24 @@ function ViewSwitch({ language, list, onChange }) {
   );
 }
 
+function ProjectLinks({ project, language }) {
+  if (!project.github && !project.demo) return null;
+  const label = project.demoLabel?.[language] ?? (language === 'es' ? 'Ver sitio' : 'View site');
+  return (
+    <div className="work-links">
+      {project.demo && <a href={project.demo} target="_blank" rel="noreferrer">{label} <span aria-hidden="true">↗</span></a>}
+      {project.github && <a href={project.github} target="_blank" rel="noreferrer" aria-label={`GitHub · ${project.name}`}>GitHub <span aria-hidden="true">↗</span></a>}
+    </div>
+  );
+}
+
 function Details({ project, language, onClose }) {
   const dialog = useRef(null);
   const es = language === 'es';
   const status = projectStatusLabels[project.status]?.[language];
   const type = project.type?.[language];
   const description = project.description?.[language];
+  const secondary = project.secondaryPreview;
 
   useEffect(() => {
     dialog.current.showModal();
@@ -48,12 +60,13 @@ function Details({ project, language, onClose }) {
         <Preview project={project} language={language} expanded />
         {(type || status) && <p className="work-kind">{[type, status].filter(Boolean).join(' · ')}</p>}
         <p>{description ?? (es ? 'Información del proyecto pendiente de confirmación.' : 'Project information pending confirmation.')}</p>
+        {project.details && <p>{project.details[language]}</p>}
         {project.stack.length > 0 && <p className="work-tools">{project.stack.join(' · ')}</p>}
-        {(project.github || project.demo) && (
-          <div className="work-links">
-            {project.github && <a href={project.github} target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>}
-            {project.demo && <a href={project.demo} target="_blank" rel="noreferrer">{es ? 'Ver sitio' : 'View site'} <span aria-hidden="true">↗</span></a>}
-          </div>
+        <ProjectLinks project={project} language={language} />
+        {secondary && (
+          <img className="work-secondary" src={secondary.src} srcSet={secondary.srcSet}
+            sizes="auto, (max-width: 960px) 92vw, 880px" alt={secondary.alt[language]}
+            width={secondary.width} height={secondary.height} loading="lazy" decoding="async" />
         )}
       </div>
     </dialog>
@@ -105,6 +118,7 @@ export default function FeaturedProjects({ language }) {
                   </button>
                 </h3>
                 {list && project.stack.length > 0 && <span className="work-tools">{project.stack.join(' · ')}</span>}
+                {project.demoLabel && <ProjectLinks project={project} language={language} />}
               </div>
             </div>
           </article>
