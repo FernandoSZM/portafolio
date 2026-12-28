@@ -56,7 +56,7 @@ export default function Preview({ project, language, expanded = false }) {
   const alt = preview?.alt?.[language];
   if (preview?.src && alt && !failed) {
     return (
-      <span className="work-preview">
+      <span className="work-preview" data-project={project.slug}>
         <img src={preview.src} srcSet={preview.srcSet} alt={alt}
           sizes={expanded ? '(max-width: 960px) 92vw, 880px' : 'auto, (max-width: 960px) 90vw, 56vw'}
           width={preview.width} height={preview.height}

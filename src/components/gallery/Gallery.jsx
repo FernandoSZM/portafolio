@@ -96,7 +96,7 @@ function ProjectText({ project, index, language }) {
             {stack.map(item => <li key={item}>{item}</li>)}
           </ul>}
           {(demo || github) && <div className="outgoing">
-            {demo && <a href={demo} target="_blank" rel="noreferrer">{es ? 'Ver demo' : 'View demo'} <Arrow /></a>}
+            {demo && <a href={demo} target="_blank" rel="noreferrer">{project.demoLabel?.[language] ?? (es ? 'Ver sitio' : 'View site')} <Arrow /></a>}
             {github && <a href={github} target="_blank" rel="noreferrer">GitHub <Arrow /></a>}
           </div>}
         </div>
@@ -135,7 +135,16 @@ function Viewer({ view, language, active, close }) {
               </li>
             ))}
           </ol>
-        ) : <Plate project={view} language={language} expanded />}
+        ) : (
+          <>
+            <Plate project={view} language={language} expanded />
+            {view.preview?.credits && (
+              <a href={view.preview.credits} target="_blank" rel="noreferrer">
+                {es ? 'Créditos de las fotos' : 'Photo credits'} <Arrow />
+              </a>
+            )}
+          </>
+        )}
       </div>
     </dialog>
   );
