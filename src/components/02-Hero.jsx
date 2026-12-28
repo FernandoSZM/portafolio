@@ -1,65 +1,79 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import Orbit from './hero/Orbit';
+import TypingLine from './hero/TypingLine';
 
-function Hero({ language }) {
-  const isSpanish = language === 'es';
-  const description = isSpanish
-    ? 'Desarrollo de software, datos y soluciones digitales bien pensadas.'
-    : 'Software development, data and thoughtful digital solutions.';
-  const [visibleCharacters, setVisibleCharacters] = useState(() =>
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      ? description.length
-      : 0,
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+function Arrow() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24">
+      <path d="M5 19 19 5M6 5h13v13" />
+    </svg>
   );
+}
+
+export default function Hero({ language }) {
+  const es = language === 'es';
+  const stage = useRef(null);
+  const [visible, setVisible] = useState(true);
+  const [reduce, setReduce] = useState(reducedMotion.matches);
+  const [paused, setPaused] = useState(false);
+  const stopped = paused || reduce;
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      return undefined;
-    }
-
-    const isComplete = visibleCharacters === description.length;
-    const delay = isComplete ? 2200 : visibleCharacters === 0 ? 500 : 42;
-    const timer = window.setTimeout(() => {
-      setVisibleCharacters((current) =>
-        isComplete ? 0 : current + 1,
-      );
-    }, delay);
-
-    return () => window.clearTimeout(timer);
-  }, [description, visibleCharacters]);
+    let inView = true;
+    const sync = () => setVisible(inView && !document.hidden);
+    const onChange = ({ matches }) => setReduce(matches);
+    const observer = window.IntersectionObserver && new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      sync();
+    });
+    observer?.observe(stage.current);
+    sync();
+    document.addEventListener('visibilitychange', sync);
+    reducedMotion.addEventListener('change', onChange);
+    return () => {
+      observer?.disconnect();
+      document.removeEventListener('visibilitychange', sync);
+      reducedMotion.removeEventListener('change', onChange);
+    };
+  }, []);
 
   return (
     <section id="hero" className="hero">
-      <div className="hero-content">
-        <p className="hero-name">
-          {isSpanish ? 'Software · Datos · Soluciones digitales' : 'Software · Data · Thoughtful digital solutions'}
-        </p>
-
-        <h1 aria-label="Fernando Sánchez Moraga">
-          <span>Fernando</span>
-          <span>Sánchez Moraga</span>
-        </h1>
-
-        <p className="hero-manifesto">
-          {isSpanish ? 'Transformar la complejidad en claridad.' : 'Turning complexity into clarity.'}
-        </p>
-
-        <p className="hero-description" aria-label={description}>
-          <span aria-hidden="true">{description.slice(0, visibleCharacters)}</span>
-          <span className="hero-caret" aria-hidden="true" />
-        </p>
-
-        <div className="hero-actions">
-          <a href="#projects" className="hero-project-link">
-            {isSpanish ? 'Explorar proyectos' : 'Explore projects'} <span aria-hidden="true">↗</span>
-          </a>
-
-          <a href="#contact" className="hero-contact-link">
-            {isSpanish ? 'Hablemos' : "Let's talk"}
-          </a>
+      <div className="hero-inner">
+        <div className="identity">
+          <p className="areas">
+            {es ? 'Software, datos y soluciones digitales.' : 'Software, data and digital solutions.'}
+          </p>
+          <h1>Fernando <span>Sánchez Moraga</span></h1>
+          <TypingLine key={language} es={es} paused={stopped} visible={visible} />
+          <p className="statement">
+            {es ? 'Transformar la complejidad en claridad.' : 'Turning complexity into clarity.'}
+          </p>
         </div>
+        <div className="actions">
+          <a className="primary hero-project-link" href="#projects">
+            {es ? 'Explorar proyectos' : 'Explore projects'}
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8" /></svg>
+          </a>
+          <a className="hero-contact-link" href="#contact">{es ? 'Contactar' : 'Contact'} <Arrow /></a>
+        </div>
+        <div className="stage" ref={stage}>
+          <Orbit es={es} paused={stopped} visible={visible} onToggle={reduce ? null : () => setPaused(!paused)} />
+        </div>
+      </div>
+      <div className="hero-meta">
+        <span>
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+            <circle cx="12" cy="10" r="2.5" />
+          </svg>
+          Alajuela, Costa Rica
+        </span>
+        <a href="https://github.com/FernandoSZM" target="_blank" rel="noreferrer">GitHub <Arrow /></a>
+        <a href="https://www.linkedin.com/in/fernandofsm/" target="_blank" rel="noreferrer">LinkedIn <Arrow /></a>
       </div>
     </section>
   );
 }
-
-export default Hero;

@@ -1,8 +1,9 @@
-
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 function Header({ language, onLanguageChange, theme, activeSection, onThemeChange }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const toggle = useRef(null);
+  const previous = useRef(activeSection);
   const navLinksRef = useRef(null);
   const navIndicatorRef = useRef(null);
   const isSpanish = language === 'es';
@@ -19,30 +20,35 @@ function Header({ language, onLanguageChange, theme, activeSection, onThemeChang
   const closeMenu = () => setMenuOpen(false);
 
   useLayoutEffect(() => {
-    const navLinks = navLinksRef.current;
-    const indicator = navIndicatorRef.current;
-    const activeLink = navLinks?.querySelector(`[data-section="${activeSection}"]`);
-    if (!navLinks || !indicator || !activeLink) return undefined;
-
-    const updateIndicator = () => {
-      if (!navLinks.getClientRects().length) return;
-
-      const navBounds = navLinks.getBoundingClientRect();
-      const linkBounds = activeLink.getBoundingClientRect();
-      indicator.style.setProperty('--indicator-x', `${linkBounds.left - navBounds.left}px`);
-      indicator.style.setProperty('--indicator-y', `${linkBounds.top - navBounds.top}px`);
-      indicator.style.setProperty('--indicator-width', `${linkBounds.width}px`);
-      indicator.style.setProperty('--indicator-height', `${linkBounds.height}px`);
+    const nav = navLinksRef.current;
+    const glass = navIndicatorRef.current;
+    const link = nav.querySelector('[aria-current]');
+    const position = () => {
+      if (!nav.getClientRects().length) return;
+      glass.style.transform = `translate3d(${link.offsetLeft}px, ${link.offsetTop}px, 0)`;
+      glass.style.width = `${link.offsetWidth}px`;
+      glass.style.height = `${link.offsetHeight}px`;
     };
 
-    updateIndicator();
-    const resizeObserver = new ResizeObserver(updateIndicator);
-    resizeObserver.observe(navLinks);
-    window.addEventListener('resize', updateIndicator);
+    const changed = activeSection !== previous.current;
+    glass.style.transition = changed ? '' : 'none';
+    position();
+    if (changed && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && nav.getClientRects().length) {
+      glass.firstElementChild.animate?.([
+        { transform: 'translateX(-100%)' },
+        { transform: 'translateX(100%)' },
+      ], { duration: 480, easing: 'ease-out' });
+    }
+    previous.current = activeSection;
 
+    // Font loading or translation can move a link without resizing the nav.
+    const observer = window.ResizeObserver && new ResizeObserver(position);
+    observer?.observe(nav);
+    nav.querySelectorAll('a').forEach((item) => observer?.observe(item));
+    window.addEventListener('resize', position);
     return () => {
-      resizeObserver.disconnect();
-      window.removeEventListener('resize', updateIndicator);
+      observer?.disconnect();
+      window.removeEventListener('resize', position);
     };
   }, [activeSection, isSpanish, menuOpen]);
 
@@ -50,34 +56,50 @@ function Header({ language, onLanguageChange, theme, activeSection, onThemeChang
     if (!menuOpen) return undefined;
 
     const handleKeyDown = (event) => {
-      if (event.key === 'Escape') closeMenu();
+      if (event.key === 'Escape') {
+        closeMenu();
+        toggle.current.focus();
+      }
+    };
+
+    const handleOutsidePress = (event) => {
+      if (!toggle.current.closest('header').contains(event.target)) closeMenu();
     };
 
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener('pointerdown', handleOutsidePress);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('pointerdown', handleOutsidePress);
+    };
   }, [menuOpen]);
 
   return (
-    <header className="header">
+    <header
+      className="header"
+      onBlur={({ currentTarget, relatedTarget }) => {
+        if (!currentTarget.contains(relatedTarget)) closeMenu();
+      }}
+    >
       <nav className="nav">
         <div className="nav-brand">
           <a
             href="#hero"
             className={`nav-logo ${activeSection === 'hero' ? 'is-active' : ''}`}
-            aria-current={activeSection === 'hero' ? 'page' : undefined}
             onClick={closeMenu}
           >
             <img
               src={isDark ? '/nancore-wordmark-dark.png' : '/nancore-wordmark-light.png'}
-              alt="NANCORE"
+              width="1680" height="208" alt="NANCORE"
             />
           </a>
         </div>
 
         <button
+          ref={toggle}
           className={`menu-toggle ${menuOpen ? 'active' : ''}`}
           onClick={() => setMenuOpen(!menuOpen)}
-          aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-label={isSpanish ? 'Menú de navegación' : 'Navigation menu'}
           aria-expanded={menuOpen}
           aria-controls="primary-navigation"
         >
@@ -91,7 +113,7 @@ function Header({ language, onLanguageChange, theme, activeSection, onThemeChang
           ref={navLinksRef}
           className={`nav-links ${menuOpen ? 'open' : ''}`}
         >
-          <span className="nav-indicator" ref={navIndicatorRef} aria-hidden="true" />
+          <span className="nav-indicator" ref={navIndicatorRef} aria-hidden="true"><span /></span>
           {navItems.map(({ section, label }) => {
             const isActive = activeSection === section;
             return (
@@ -100,32 +122,19 @@ function Header({ language, onLanguageChange, theme, activeSection, onThemeChang
                 href={`#${section}`}
                 data-section={section}
                 className={`${section === 'contact' ? 'nav-contact' : ''} ${isActive ? 'is-active' : ''}`.trim()}
-                aria-current={isActive ? (section === 'hero' ? 'page' : 'location') : undefined}
+                aria-current={isActive ? 'location' : undefined}
                 onClick={closeMenu}
               >
-                {label}{section === 'contact' ? <> <span>↗</span></> : null}
+                {label}
+                {section === 'contact' && (
+                  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" /></svg>
+                )}
               </a>
             );
           })}
-
-          <div className="nav-utilities nav-utilities-mobile">
-            <LanguageToggle
-              isSpanish={isSpanish}
-              onLanguageChange={onLanguageChange}
-            />
-            <ThemeToggle
-              isSpanish={isSpanish}
-              isDark={isDark}
-              onThemeChange={onThemeChange}
-            />
-          </div>
-
-          <p className="nav-menu-note">
-            Alajuela, Costa Rica · {isSpanish ? 'Software y datos' : 'Software & data'}
-          </p>
         </div>
 
-        <div className="nav-utilities nav-utilities-desktop">
+        <div className="nav-utilities">
           <LanguageToggle
             isSpanish={isSpanish}
             onLanguageChange={onLanguageChange}
@@ -151,9 +160,11 @@ function LanguageToggle({ isSpanish, onLanguageChange }) {
       title={isSpanish ? 'Switch language to English' : 'Cambiar idioma a español'}
     >
       <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M4 5h11M9.5 3v2m4.2 0c-.5 4-3.1 7.4-7.2 9" />
-        <path d="M6.5 8c1.6 2.4 3.8 4.3 6.4 5.5M14 20l4-9 4 9m-6.7-3h5.4" />
+        <circle cx="12" cy="12" r="9.5" />
+        <ellipse cx="12" cy="12" rx="4" ry="9.5" />
+        <path d="M3 12h18" />
       </svg>
+      {isSpanish ? 'EN' : 'ES'}
     </button>
   );
 }

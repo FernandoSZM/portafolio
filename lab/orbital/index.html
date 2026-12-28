@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#131615" />
+    <link rel="icon" href="/nancore.svg" />
+    <link rel="stylesheet" href="./lab.css" />
+    <title>Órbita cinética · Laboratorio NANCORE</title>
+  </head>
+  <body>
+    <header>
+      <img src="/nancore-wordmark-dark.png" alt="NANCORE" width="1680" height="208" />
+      <span class="label">Laboratorio</span>
+      <span id="status" role="status"></span>
+    </header>
+    <main>
+      <div class="stage">
+        <canvas role="img" aria-label="Escultura esférica de curvas esmeralda entrelazadas con destellos lima"></canvas>
+      </div>
+      <div class="panel">
+        <div>
+          <span class="label">Estudio 01</span>
+          <h1>Órbita cinética</h1>
+        </div>
+        <div class="controls">
+          <div class="speed" role="group" aria-label="Velocidad de reproducción">
+            <button data-speed="0.5" aria-pressed="false">0,5×</button>
+            <button data-speed="1" aria-pressed="true">1×</button>
+            <button data-speed="2" aria-pressed="false">2×</button>
+          </div>
+          <button id="reset" aria-label="Volver al inicio" title="Volver al inicio">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 10a8 8 0 1 1 1 7M4 4v6h6" />
+            </svg>
+          </button>
+          <button id="play">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path class="pause" d="M9 6v12m6-12v12" />
+              <path class="play" d="M7 5l12 7-12 7z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </main>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
